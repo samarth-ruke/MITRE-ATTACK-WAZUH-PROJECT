@@ -66,31 +66,77 @@ The complete lab was configured on a **single physical laptop running Windows**.
 | Additional Telemetry | Sysmon |
 | Network Analysis | Wireshark |
 | VM Network Configuration | Bridged Networking |
-
 ## 4. Lab Architecture
 
-The lab consists of three main components operating on the same physical laptop:
+The cybersecurity lab was configured on a single physical laptop running Windows. Kali Linux was deployed as a virtual machine using VMware Workstation, while Docker Desktop hosted the Wazuh Manager environment.
 
-- **Kali Linux VM:** Used to execute attack scenarios and capture network traffic using Nmap, SSH, SCP, and Wireshark.
-- **Windows Host:** Acts as the target system and runs the Wazuh Agent, Sysmon, and Windows Event Logging.
-- **Wazuh Manager:** Runs inside Docker containers through Docker Desktop and processes the security events forwarded by the Windows Agent.
-
-VMware Bridged Networking enables communication between the Kali Linux VM and the Windows host.
+VMware Bridged Networking enabled two-way network communication between the Kali Linux VM and the Windows host. The Windows Wazuh Agent collected configured endpoint events and forwarded them to the Wazuh Manager for security monitoring and investigation.
 
 ### Architecture Diagram
 
-![Lab Architecture](Documentation/Lab-Architecture.png)
+```text
+                 PHYSICAL LAPTOP — WINDOWS HOST
+┌──────────────────────────────────────────────────────────────────┐
+│                                                                  │
+│  ┌──────────────────────┐          ┌──────────────────────────┐  │
+│  │    KALI LINUX VM     │          │      WINDOWS HOST        │  │
+│  │  VMware Workstation  │          │      (Target System)     │  │
+│  │                      │          │                          │  │
+│  │  • Nmap              │          │  • OpenSSH Server        │  │
+│  │  • SSH / SCP         │          │  • Wazuh Agent           │  │
+│  │  • Wireshark         │          │  • Sysmon                │  │
+│  │                      │          │  • Windows Event Logs    │  │
+│  │  Attack Execution    │          │  Endpoint Monitoring     │  │
+│  │  & Traffic Analysis  │          │                          │  │
+│  └──────────┬───────────┘          └────────────┬─────────────┘  │
+│             │                                   │                │
+│             │                                   │                │
+│             └───────────────┬───────────────────┘                │
+│                             │                                    │
+│                  VMware Bridged Networking                       │
+│                    Kali ↔ Windows Host                           │
+│                                                                  │
+│                                               │                  │
+│                                               │ Event Forwarding │
+│                                               ▼                  │
+│                              ┌───────────────────────────────┐   │
+│                              │        DOCKER DESKTOP         │   │
+│                              │                               │   │
+│                              │        WAZUH MANAGER          │   │
+│                              │                               │   │
+│                              │  • Event Processing           │   │
+│                              │  • Alert Generation           │   │
+│                              │  • Security Investigation     │   │
+│                              └───────────────────────────────┘   │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### Architecture Components
+
+| Component | Function |
+|---|---|
+| Kali Linux VM | Attack execution and network traffic analysis |
+| VMware Workstation | Runs the Kali Linux virtual machine |
+| Bridged Networking | Enables communication between Kali and Windows |
+| Windows Host | Target system and monitored endpoint |
+| OpenSSH Server | Provides SSH-based remote access |
+| Wazuh Agent | Collects and forwards configured Windows events |
+| Sysmon | Provides additional endpoint telemetry |
+| Windows Event Logs | Records Windows security and system events |
+| Docker Desktop | Hosts the Wazuh Manager containers |
+| Wazuh Manager | Processes security events and generates alerts |
+| Wireshark | Captures and analyses network traffic inside Kali Linux |
 
 ### Event and Traffic Flow
 
 1. Attack scenarios are initiated from Kali Linux.
 2. Kali communicates with the Windows host through VMware Bridged Networking.
 3. Wireshark captures and analyses relevant network traffic inside Kali.
-4. Windows generates security and endpoint events.
+4. Windows generates security and endpoint events during the exercises.
 5. Sysmon provides additional endpoint telemetry.
-6. The Windows Wazuh Agent forwards configured event data to the Wazuh Manager.
+6. The Windows Wazuh Agent collects configured event data and forwards it to the Wazuh Manager running in Docker.
 7. Wazuh processes the collected events for security monitoring and investigation.
-
 ## 5. Tools and Technologies
 
 | Tool | Purpose |
