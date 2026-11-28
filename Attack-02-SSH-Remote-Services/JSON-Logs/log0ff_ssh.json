@@ -1,0 +1,90 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.11.26",
+  "_id": "uJNRF6IBk9MnI5xC7kkE",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "127.0.0.1",
+      "name": "LAPTOP-2KHRSUVD",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "targetLogonId": "0x15a3ba40",
+          "targetUserName": "Samarth",
+          "targetDomainName": "LAPTOP-2KHRSUVD",
+          "targetUserSid": "S-1-5-21-3774413257-2383521831-2670480264-1001",
+          "logonType": "3"
+        },
+        "system": {
+          "eventID": "4634",
+          "keywords": "0x8020000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "message": "\"An account was logged off.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3774413257-2383521831-2670480264-1001\r\n\tAccount Name:\t\tSamarth\r\n\tAccount Domain:\t\tLAPTOP-2KHRSUVD\r\n\tLogon ID:\t\t0x15A3BA40\r\n\r\nLogon Type:\t\t\t3\r\n\r\nThis event is generated when a logon session is destroyed. It may be positively correlated with a logon event using the Logon ID value. Logon IDs are only unique between reboots on the same computer.\"",
+          "version": "0",
+          "systemTime": "2026-11-26T10:06:06.6636016Z",
+          "eventRecordID": "2889500",
+          "threadID": "22436",
+          "computer": "LAPTOP-2KHRSUVD",
+          "task": "12545",
+          "processID": "1584",
+          "severityValue": "AUDIT_SUCCESS",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 4,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Windows User Logoff",
+      "groups": [
+        "windows",
+        "windows_security"
+      ],
+      "id": "60137",
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1795687567.19808146",
+    "timestamp": "2026-11-26T10:06:07.526+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-11-26T10:06:07.526Z"
+    ]
+  },
+  "sort": [
+    1795687567526
+  ]
+}
