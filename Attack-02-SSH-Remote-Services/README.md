@@ -36,8 +36,6 @@ The Wazuh interface was used to search for SSH-related authentication activity a
 
 ### Search Queries Used
 
-The following searches and filters were used during the investigation:
-
 | Search / Filter | Purpose |
 |---|---|
 | `sshd` | Search for SSH-related event information |
@@ -84,30 +82,7 @@ Windows recorded a user logoff event. However, its Logon ID (`0x15a3ba40`) diffe
 
 Therefore, this logoff event cannot be confidently associated with the SSH login investigated in this scenario.
 
-## 5. Event and Alert Summary
-
-The following counts are based on the JSON alert records collected for this investigation.
-
-| Metric | Count / Result |
-|---|---:|
-| Successful logon records (4624) supplied | 1 |
-| User logoff records (4634) supplied | 1 |
-| Total JSON alert records supplied | 2 |
-| Rule 60106 records supplied | 1 |
-| Rule 60137 records supplied | 1 |
-| Confirmed failed-login records supplied | 0 |
-| Confirmed successful SSH connection | 1 |
-
-**Important:** These counts represent the supplied evidence, not the total number of Windows events generated during the entire attack.
-
-The Wazuh `firedtimes` values in the supplied records were:
-
-- Rule 60106: `firedtimes = 2`
-- Rule 60137: `firedtimes = 4`
-
-These values are rule firing counters and should not be treated as the number of events generated specifically by this attack.
-
-## 6. Wireshark Analysis
+## 5. Wireshark Analysis
 
 Wireshark was used to capture and inspect network traffic associated with the SSH connection between Kali Linux and Windows.
 
@@ -121,7 +96,7 @@ Wireshark was used to capture and inspect network traffic associated with the SS
 
 The packet capture provides network-level evidence of SSH communication between the two machines.
 
-## 7. Detection Results
+## 6. Detection Results
 
 | Activity | Result |
 |---|---|
@@ -141,7 +116,7 @@ However, the available evidence does not confirm that Wazuh recorded the individ
 
 The investigation therefore confirms successful authentication detection, but not complete monitoring of the remote session.
 
-## 8. MITRE ATT&CK Mapping
+## 7. MITRE ATT&CK Mapping
 
 | Technique ID | Technique | Relevance |
 |---|---|---|
@@ -150,7 +125,7 @@ The investigation therefore confirms successful authentication detection, but no
 
 T1021.004 is the technique simulated during the exercise. T1078 is the separate MITRE mapping assigned by Wazuh to the authentication alert.
 
-## 9. Evidence Organisation
+## 8. Evidence Organisation
 
 ```text
 Attack-02-SSH-Remote-Services/
@@ -167,7 +142,7 @@ Attack-02-SSH-Remote-Services/
     └── Attack-02-SSH.pcapng
 ```
 
-## 10. Conclusion
+## 9. Conclusion
 
 This exercise demonstrated SSH-based remote access from Kali Linux to Windows using OpenSSH.
 
