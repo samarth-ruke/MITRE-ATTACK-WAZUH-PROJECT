@@ -1,0 +1,102 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.11.26",
+  "_id": "kkp9FqIBLUJHan180Yug",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "127.0.0.1",
+      "name": "LAPTOP-2KHRSUVD",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "sourcePort": "44439",
+          "sourceAddress": "192.168.1.106",
+          "layerRTID": "44",
+          "filterOrigin": "Query User Default",
+          "hasRemoteDynamicKeywordAddress": "%%1826",
+          "protocol": "6",
+          "destPort": "139",
+          "application": "System",
+          "processID": "4",
+          "originalProfile": "%%14644",
+          "destAddress": "192.168.1.104",
+          "remoteMachineID": "S-1-0-0",
+          "filterRTID": "129664",
+          "remoteUserID": "S-1-0-0",
+          "isLoopback": "%%1826",
+          "interfaceIndex": "20",
+          "currentProfile": "%%14644",
+          "layerName": "%%14610",
+          "direction": "%%14592"
+        },
+        "system": {
+          "eventID": "5157",
+          "keywords": "0x8010000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "message": "\"The Windows Filtering Platform has blocked a connection.\r\n\r\nApplication Information:\r\n\tProcess ID:\t\t4\r\n\tApplication Name:\tSystem\r\n\r\nNetwork Information:\r\n\tDirection:\t\tInbound\r\n\tSource Address:\t\t192.168.1.106\r\n\tSource Port:\t\t44439\r\n\tDestination Address:\t192.168.1.104\r\n\tDestination Port:\t\t139\r\n\tProtocol:\t\t6\r\n\tInterface Index:\t\t20\r\n\r\nFilter Information:\r\n\tFilter Origin:\t\tQuery User Default\r\n\tFilter Run-Time ID:\t129664\r\n\tLayer Name:\t\tReceive/Accept\r\n\tLayer Run-Time ID:\t44\r\n\tRemote User ID:\t\tS-1-0-0\r\n\tRemote Machine ID:\tS-1-0-0\r\n\tOriginal Profile:\t\tPublic\r\n\tCurrent Profile:\t\tPublic\r\n\tIs Loopback:\t\tFalse\r\n\tHas Remote Dynamic Keyword Address:\t\tFalse\"",
+          "version": "3",
+          "systemTime": "2026-11-26T06:14:26.8957920Z",
+          "eventRecordID": "2870152",
+          "threadID": "14096",
+          "computer": "LAPTOP-2KHRSUVD",
+          "task": "12810",
+          "processID": "4",
+          "severityValue": "AUDIT_FAILURE",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 138,
+      "mail": false,
+      "level": 5,
+      "pci_dss": [
+        "10.6.1"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Windows audit failure event",
+      "groups": [
+        "windows",
+        "windows_security"
+      ],
+      "id": "60104",
+      "nist_800_53": [
+        "AU.6"
+      ],
+      "gdpr": [
+        "IV_35.7.d"
+      ]
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1795673667.11187133",
+    "timestamp": "2026-11-26T06:14:27.815+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-11-26T06:14:27.815Z"
+    ]
+  },
+  "sort": [
+    1795673667815
+  ]
+}
