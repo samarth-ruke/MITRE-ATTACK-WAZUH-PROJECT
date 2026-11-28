@@ -304,11 +304,11 @@ The following screenshots provide visual evidence of the lab environment setup a
 
 ### 1. Wazuh Dashboard
 
-![Wazuh Dashboard](Evidence/1-Wazuh_Dashboard.png)
+![Wazuh Dashboard](Evidence/01-Wazuh_Dashboard.png)
 
 ### 2. Docker Containers
 
-![Docker Containers](Evidence/2-Docker_container.png)
+![Docker Containers](Evidence/02-Docker_container.png)
 
 ### 3. Windows Wazuh Agent
 
