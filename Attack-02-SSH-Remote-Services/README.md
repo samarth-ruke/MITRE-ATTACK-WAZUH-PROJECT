@@ -1,18 +1,12 @@
 # Attack 02: SSH Remote Services
 
-## MITRE ATT&CK Technique
-
-| Technique ID | Technique Name |
-|---|---|
-| [T1021.004](https://attack.mitre.org/techniques/T1021/004/) | Remote Services: SSH |
+**MITRE ATT&CK Technique:** [T1021.004 – Remote Services: SSH](https://attack.mitre.org/techniques/T1021/004/)
 
 ## 1. Objective
 
-The objective of this exercise was to simulate remote access to a Windows machine using SSH from Kali Linux.
+Simulate SSH-based remote access from Kali Linux to a Windows machine and investigate the authentication activity using Windows Security Events and Wazuh.
 
-A successful SSH connection was established using a Windows account. Basic commands were executed within the remote session to verify access.
-
-Windows Security Events and Wazuh alerts were investigated to examine authentication activity and determine the visibility provided by the monitoring system.
+The investigation focuses on successful authentication, Windows event generation, Wazuh alerts and visibility into remote session activity.
 
 ## 2. Lab Environment
 
@@ -22,7 +16,7 @@ Windows Security Events and Wazuh alerts were investigated to examine authentica
 | Target | Windows |
 | Kali IP | `192.168.1.106` |
 | Windows IP | `192.168.1.104` |
-| Remote Service | OpenSSH |
+| Service | OpenSSH |
 | Protocol | SSH |
 | Destination Port | TCP 22 |
 | Account | `Samarth` |
@@ -30,48 +24,32 @@ Windows Security Events and Wazuh alerts were investigated to examine authentica
 
 ## 3. Attack Execution
 
-An SSH connection was established from Kali Linux to the Windows target using the account `Samarth`.
+1. Established an SSH connection from Kali Linux to the Windows target.
+2. Authenticated using the Windows account `Samarth`.
+3. Executed `whoami` and other basic commands within the remote session.
+4. Captured SSH network traffic using Wireshark.
+5. Investigated Windows Security Events and corresponding Wazuh alerts.
 
-After successful authentication, a remote session was established. The `whoami` command and other basic commands were executed to verify and interact with the remote Windows system.
+## 4. Wazuh Event Investigation
 
-**Connection details:**
+The Wazuh interface was used to search for SSH-related authentication activity and investigate the corresponding Windows events.
 
-| Parameter | Value |
+### Search Queries Used
+
+The following searches and filters were used during the investigation:
+
+| Search / Filter | Purpose |
 |---|---|
-| Source | Kali Linux |
-| Destination | Windows |
-| Username | `Samarth` |
-| Service | OpenSSH |
-| Port | `22` |
-| Authentication | Successful |
+| `sshd` | Search for SSH-related event information |
+| `rule.groups:authentication` | Filter authentication-related Wazuh alerts |
+| `data.win.system.eventID:4624` | Find successful Windows logon events |
+| `data.win.system.eventID:4634` | Find Windows user logoff events |
 
-## 4. Main Findings
-
-The following findings were identified during the investigation.
-
-| Evidence | Observed Result |
-|---|---|
-| Simulated Technique | T1021.004 — SSH |
-| Authentication | Successful |
-| Windows Event ID | `4624` — Successful Logon |
-| Wazuh Rule ID | `60106` |
-| Wazuh Rule Description | Windows Logon Success |
-| Wazuh Severity | Level 3 |
-| Account | `Samarth` |
-| Logon Process | `sshd` |
-| SSH Process | `C:\Windows\System32\OpenSSH\sshd.exe` |
-| Logon Type | `3` — Network |
-| Source IP in Event | Not available |
-| Logoff Event ID | `4634` |
-| Logoff Wazuh Rule | `60137` — Windows User Logoff |
-| Logoff Correlation | Not confirmed; Logon IDs differ |
-| Wazuh MITRE Mapping | T1078 — Valid Accounts |
-
-## 5. Wazuh Detection Analysis
+**Time filter:** Last 15 minutes was used during the initial investigation.
 
 ### Successful Authentication — Event ID 4624
 
-| Field | Value |
+| Field | Observed Value |
 |---|---|
 | Windows Event ID | `4624` |
 | Wazuh Rule ID | `60106` |
@@ -79,20 +57,19 @@ The following findings were identified during the investigation.
 | Severity | Level 3 |
 | Account | `Samarth` |
 | Logon Process | `sshd` |
-| Process | `OpenSSH\sshd.exe` |
+| Process | `C:\Windows\System32\OpenSSH\sshd.exe` |
 | Logon Type | `3` — Network |
 | Event Time | `2026-11-26 10:03:55 UTC` |
+| Source IP | Not available in the event |
 | MITRE Mapping | T1078 — Valid Accounts |
 
 **Analysis:**
 
-Windows recorded a successful network logon for `Samarth` through the OpenSSH server process.
-
-Wazuh generated Rule 60106, confirming that the successful authentication event was detected.
+Windows recorded a successful network logon through the OpenSSH server process. Wazuh generated Rule 60106, confirming detection of the successful authentication event.
 
 ### User Logoff — Event ID 4634
 
-| Field | Value |
+| Field | Observed Value |
 |---|---|
 | Windows Event ID | `4634` |
 | Wazuh Rule ID | `60137` |
@@ -105,38 +82,75 @@ Wazuh generated Rule 60106, confirming that the successful authentication event 
 
 Windows recorded a user logoff event. However, its Logon ID (`0x15a3ba40`) differs from the successful login's Logon ID (`0x15a0242d`).
 
-Therefore, the logoff event cannot be confidently associated with the SSH login investigated in this scenario.
+Therefore, this logoff event cannot be confidently associated with the SSH login investigated in this scenario.
 
-## 6. Authentication and Detection Results
+## 5. Event and Alert Summary
+
+The following counts are based on the JSON alert records collected for this investigation.
+
+| Metric | Count / Result |
+|---|---:|
+| Successful logon records (4624) supplied | 1 |
+| User logoff records (4634) supplied | 1 |
+| Total JSON alert records supplied | 2 |
+| Rule 60106 records supplied | 1 |
+| Rule 60137 records supplied | 1 |
+| Confirmed failed-login records supplied | 0 |
+| Confirmed successful SSH connection | 1 |
+
+**Important:** These counts represent the supplied evidence, not the total number of Windows events generated during the entire attack.
+
+The Wazuh `firedtimes` values in the supplied records were:
+
+- Rule 60106: `firedtimes = 2`
+- Rule 60137: `firedtimes = 4`
+
+These values are rule firing counters and should not be treated as the number of events generated specifically by this attack.
+
+## 6. Wireshark Analysis
+
+Wireshark was used to capture and inspect network traffic associated with the SSH connection between Kali Linux and Windows.
+
+| Parameter | Value |
+|---|---|
+| Source IP | `192.168.1.106` |
+| Destination IP | `192.168.1.104` |
+| Protocol | TCP |
+| Destination Port | `22` |
+| Application Protocol | SSH |
+
+The packet capture provides network-level evidence of SSH communication between the two machines.
+
+## 7. Detection Results
 
 | Activity | Result |
 |---|---|
 | SSH Remote Access | Successful |
 | Successful Authentication | Detected by Wazuh |
 | Failed Authentication | Not established |
-| Remote Commands Executed | Confirmed by user activity |
+| Remote Commands | Executed during the session |
 | Individual Command Logging | Not confirmed |
-| Source IP Identification | Unavailable in Event 4624 |
-| Session Logoff Correlation | Not confirmed |
+| Source IP in Event 4624 | Unavailable |
+| Logoff Session Correlation | Not confirmed |
 
 **Detection Assessment:**
 
 Wazuh successfully detected the Windows authentication event through Rule 60106.
 
-However, the available evidence does not establish that Wazuh recorded individual commands executed during the SSH session. The source IP was also unavailable in the supplied authentication event.
+However, the available evidence does not confirm that Wazuh recorded the individual commands executed during the SSH session. The source IP was also unavailable in the supplied authentication event.
 
-This highlights the difference between detecting a successful remote login and monitoring the activities performed after authentication.
+The investigation therefore confirms successful authentication detection, but not complete monitoring of the remote session.
 
-## 7. MITRE ATT&CK Mapping
+## 8. MITRE ATT&CK Mapping
 
 | Technique ID | Technique | Relevance |
 |---|---|---|
-| T1021.004 | Remote Services: SSH | Simulated SSH remote access from Kali to Windows |
-| T1078 | Valid Accounts | Wazuh mapping for the successful authentication event |
+| T1021.004 | Remote Services: SSH | SSH remote access simulated from Kali to Windows |
+| T1078 | Valid Accounts | MITRE mapping assigned by Wazuh to the successful authentication alert |
 
 T1021.004 is the technique simulated during the exercise. T1078 is the separate MITRE mapping assigned by Wazuh to the authentication alert.
 
-## 8. Evidence Organisation
+## 9. Evidence Organisation
 
 ```text
 Attack-02-SSH-Remote-Services/
@@ -145,22 +159,20 @@ Attack-02-SSH-Remote-Services/
 │
 ├── Screenshots/
 │
-└── JSON-Logs/
-    ├── 4624-ssh-successful-logon.json
-    └── 4634-user-logoff.json
+├── JSON-Logs/
+│   ├── 4624-ssh-successful-logon.json
+│   └── 4634-user-logoff.json
+│
+└── Packet-Capture/
+    └── Attack-02-SSH.pcapng
 ```
 
-| Evidence File | Description |
-|---|---|
-| `4624-ssh-successful-logon.json` | Wazuh alert containing the successful SSH-related authentication event |
-| `4634-user-logoff.json` | Wazuh alert containing the Windows user logoff event |
-
-## 9. Conclusion
+## 10. Conclusion
 
 This exercise demonstrated SSH-based remote access from Kali Linux to Windows using OpenSSH.
 
-Successful authentication was confirmed through Windows Event ID 4624 and Wazuh Rule 60106. The event provided visibility into the authenticated account, SSH logon process and network logon type.
+Successful authentication was confirmed through Windows Event ID 4624 and Wazuh Rule 60106. Wireshark provided supporting network-level evidence of SSH communication.
 
-The investigation also identified limitations in the available telemetry, including the missing source IP and the absence of confirmed individual command-execution records.
+The investigation also identified limitations in the available telemetry, including the missing source IP, lack of confirmed command-execution records and unverified logoff correlation.
 
-Overall, the exercise provided practical experience in SSH remote access, Windows authentication monitoring, Wazuh alert investigation and identifying endpoint detection gaps.
+Overall, the exercise provided practical experience in remote access techniques, Windows authentication monitoring, Wazuh event investigation, Wireshark analysis and identifying detection gaps.
