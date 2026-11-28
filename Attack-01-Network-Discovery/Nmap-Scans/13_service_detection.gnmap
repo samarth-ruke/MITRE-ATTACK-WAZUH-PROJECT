@@ -1,0 +1,4 @@
+# Nmap 7.95 scan initiated Thu Nov 26 01:16:47 2026 as: /usr/lib/nmap/nmap -sV -oA 13_service_detection 192.168.1.104
+Host: 192.168.1.104 ()	Status: Up
+Host: 192.168.1.104 ()	Ports: 	Ignored State: filtered (1000)
+# Nmap done at Thu Nov 26 01:17:09 2026 -- 1 IP address (1 host up) scanned in 21.73 seconds
