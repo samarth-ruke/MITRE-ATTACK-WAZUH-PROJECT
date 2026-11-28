@@ -298,6 +298,35 @@ The active agent status confirmed connectivity, while the available event record
 
 The lab environment was prepared for five controlled MITRE ATT&CK-based attack scenarios.
 
+## Evidence
+
+The following screenshots provide visual evidence of the lab environment setup and endpoint monitoring configuration.
+
+### 1. Wazuh Dashboard
+
+![Wazuh Dashboard](Evidence/1-Wazuh_Dashboard.png)
+
+### 2. Docker Containers
+
+![Docker Containers](Evidence/2-Docker_container.png)
+
+### 3. Windows Wazuh Agent
+
+![Windows Wazuh Agent](Evidence/03-windows-agent-active.png)
+
+### 4. Sysmon Service
+
+![Sysmon Service](Evidence/04-sysmon-service-running.png)
+
+### 5. Sysmon Configuration
+
+![Sysmon Configuration](Evidence/05-sysmon-active-configuration.png)
+
+### 6. Sysmon Process Events
+
+![Sysmon Process Events](Evidence/06-sysmon-process-events.png)
+
+
 Kali Linux was used to execute the attacks, Windows served as the target and monitored endpoint, Debian WSL 2 and Docker hosted the Wazuh environment, and Wireshark supported network traffic analysis.
 
 The environment enabled the collection and investigation of endpoint telemetry, Windows security events, network traffic and Wazuh alerts to evaluate attack detection capabilities and identify monitoring gaps.
