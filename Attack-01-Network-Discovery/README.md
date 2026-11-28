@@ -1,196 +1,155 @@
 # Attack 01: Network Discovery & Service Discovery
 
-## MITRE ATT&CK Techniques
-
-| Technique ID | Technique Name |
-|---|---|
-| [T1018](https://attack.mitre.org/techniques/T1018/) | Remote System Discovery |
-| [T1046](https://attack.mitre.org/techniques/T1046/) | Network Service Discovery |
+**MITRE ATT&CK Techniques:**
+- [T1018 – Remote System Discovery](https://attack.mitre.org/techniques/T1018/)
+- [T1046 – Network Service Discovery](https://attack.mitre.org/techniques/T1046/)
 
 ## 1. Objective
 
-The objective of this exercise was to simulate network discovery and service discovery activity from Kali Linux against a Windows target machine.
+Perform network discovery and service discovery against a Windows target using Nmap from Kali Linux.
 
-Nmap was used to identify the target host and examine its network exposure. Wireshark was used to capture and analyse the generated network traffic. Windows security events were then investigated through Wazuh to examine the available endpoint telemetry.
+The objective was to identify the target's network exposure, examine scan traffic using Wireshark, and investigate related Windows Filtering Platform events in Wazuh.
 
 ## 2. Lab Environment
 
 | Component | Details |
 |---|---|
-| Attacker Machine | Kali Linux |
-| Target Machine | Windows |
-| Target IP Address | `192.168.1.104` |
-| Kali Linux IP Address | `192.168.1.106` |
+| Attacker | Kali Linux |
+| Target | Windows |
+| Kali IP | `192.168.1.106` |
+| Windows IP | `192.168.1.104` |
 | Scanning Tool | Nmap 7.95 |
-| Network Analysis | Wireshark |
-| SIEM Platform | Wazuh |
-| Log Source | Windows Security Events |
+| Packet Analysis | Wireshark |
+| SIEM | Wazuh |
 
-## 3. Attack Execution — Nmap
+## 3. Tools Used
 
-Five different Nmap scans were performed against the Windows target.
+- Kali Linux
+- Nmap
+- Wireshark
+- Wazuh
+- Windows Event Logging
 
-### Scan 1: Aggressive Scan
+## 4. Attack Execution
 
-**Command:**
+Five Nmap scans were performed against the Windows target.
 
-```bash
-nmap -A -T4 -oA 11_aggressive_scan 192.168.1.104
-```
+| Scan | Nmap Option | Purpose |
+|---|---|---|
+| Aggressive Scan | `-A -T4` | OS and service detection with additional scanning |
+| OS Detection | `-O` | Attempt to identify the target operating system |
+| Service Detection | `-sV` | Identify running services and versions |
+| Timing Scan | `-T4` | Perform scanning with faster timing |
+| FIN Scan | `-sF` | Examine port responses using FIN packets |
 
-**Purpose:**
-- Perform aggressive scanning.
-- Attempt OS and service detection.
-- Gather additional network information.
-- Perform traceroute.
+All scans targeted:
 
-**Observed Results:**
-- Target host was up.
-- All 1,000 scanned TCP ports were filtered.
-- No specific operating system could be identified.
-- Network distance was reported as one hop.
-- MAC address information was returned.
+`192.168.1.104`
 
-### Scan 2: OS Detection
+Nmap output was saved in three formats using `-oA`:
 
-**Command:**
+- `.nmap`
+- `.gnmap`
+- `.xml`
 
-```bash
-nmap -O -oA 12_os_detection 192.168.1.104
-```
+## 5. Nmap Scan Results
 
-**Purpose:**
-
-Attempt to identify the operating system of the target machine using TCP/IP fingerprinting.
-
-**Observed Results:**
-- Target host was up.
-- All 1,000 scanned TCP ports were filtered.
-- Nmap could not determine a specific operating system.
-- Multiple OS fingerprints matched.
-
-### Scan 3: Service Detection
-
-**Command:**
-
-```bash
-nmap -sV -oA 13_service_detection 192.168.1.104
-```
-
-**Purpose:**
-
-Attempt to identify services and their versions running on accessible TCP ports.
-
-**Observed Results:**
-- Target host was up.
-- All 1,000 scanned TCP ports were filtered.
-- No services or service versions were identified.
-
-### Scan 4: Timing Scan
-
-**Command:**
-
-```bash
-nmap -T4 -oA 14_timing_scan 192.168.1.104
-```
-
-**Purpose:**
-
-Perform a faster scan using Nmap's T4 timing template.
-
-**Observed Results:**
-- Target host was up.
-- All 1,000 scanned TCP ports were filtered.
-
-### Scan 5: FIN Scan
-
-**Command:**
-
-```bash
-nmap -sF -oA 15_fin_scan 192.168.1.104
-```
-
-**Purpose:**
-
-Perform a TCP FIN scan to examine how the target responds to FIN packets.
-
-**Observed Results:**
-- Target host was up.
-- All 1,000 scanned TCP ports were reported as `open|filtered`.
-- The results were inconclusive and did not confirm that any ports were open.
-
-### Nmap Scan Summary
-
-| Scan | Result |
+| Scan | Observed Result |
 |---|---|
-| Aggressive Scan | Host up; all 1,000 ports filtered |
-| OS Detection | OS identification inconclusive |
-| Service Detection | No services identified |
-| Timing Scan | Host up; all 1,000 ports filtered |
-| FIN Scan | All 1,000 ports open\|filtered |
+| Aggressive Scan | All 1000 scanned TCP ports filtered |
+| OS Detection | All 1000 scanned TCP ports filtered |
+| Service Detection | No services or versions identified |
+| Timing Scan | All 1000 scanned TCP ports filtered |
+| FIN Scan | All 1000 scanned TCP ports reported as open\|filtered |
 
-**Important Observation:**
+**Analysis:**
 
-Most scan results showed filtered ports, meaning Nmap did not receive responses to its probes. This can happen when firewall rules or network filtering prevent responses.
+The scans did not identify any confirmed open TCP ports or running service versions.
 
-The FIN scan returned `open|filtered`, which is ambiguous and does not confirm open ports.
+The FIN scan returned `open|filtered`, which means Nmap could not distinguish between an open port and a filtered port based on the responses received.
 
-## 4. Network Traffic Analysis — Wireshark
+The results indicate restricted visibility into the target's TCP ports during the scanning activity.
 
-Wireshark was used inside Kali Linux to capture and analyse network traffic generated during the Nmap scanning activity.
+## 6. Wireshark Packet Analysis
 
-The capture was examined to investigate communication originating from Kali Linux and directed towards the Windows target.
+Wireshark was used to capture and examine network traffic generated during the Nmap scans.
 
-A source IP display filter was used to isolate traffic originating from the Kali machine.
+The source IP filter was used to isolate traffic originating from Kali Linux.
 
-**Kali Linux IP:** `192.168.1.106`
+**Display filter:**
 
-**Windows Target IP:** `192.168.1.104`
+```text
+ip.src == 192.168.1.106
+```
 
-**Packet Capture:** `new.pcapng`
+The packet capture was examined to observe the network communication generated by the discovery scans.
 
-The original packet capture is stored in the `Packet-Capture/` directory.
+## 7. Windows Event Investigation
 
-## 5. Windows Security Event Investigation
+Windows Filtering Platform events were investigated to identify network connections blocked by the Windows firewall.
 
-Windows Filtering Platform events were investigated to examine blocked network connection attempts.
+### Event ID 5157 — Filtering Platform Connection Blocked
 
-The following Event ID 5157 records were collected:
+| Field | Observed Result |
+|---|---|
+| Windows Event ID | `5157` |
+| Event Description | Windows Filtering Platform blocked a connection |
+| Protocol | TCP |
+| Source IP | `192.168.1.106` |
+| Destination IP | `192.168.1.104` |
+| Destination Ports | `135`, `139`, `445` |
 
-| Event ID | Destination TCP Port | Description |
-|---|---:|---|
-| 5157 | 135 | Connection blocked |
-| 5157 | 139 | Connection blocked |
-| 5157 | 445 | Connection blocked |
+The following blocked-connection records were collected:
 
-**Event ID 5157 — Windows Filtering Platform**
+| Evidence File | Destination Port |
+|---|---:|
+| `blocked-tcp-135.json` | 135 |
+| `5157-blocked-tcp-139.json` | 139 |
+| `5157-blocked-tcp-445.json` | 445 |
 
-This event indicates that Windows Filtering Platform blocked a network connection.
+**Analysis:**
 
-These events provide evidence of blocked network activity. However, without confirming matching timestamps, source addresses and destination details, they cannot be conclusively attributed to a particular Nmap scan.
+Windows recorded blocked TCP connection attempts involving ports 135, 139 and 445.
 
-The corresponding JSON event records are stored in the `JSON-Logs/` directory.
+These records provide evidence of network filtering activity during the investigation. Their timestamps and network details should be correlated with the Nmap scan activity when attributing them to individual scan attempts.
 
-## 6. Wazuh Investigation
+## 8. Wazuh Event Investigation
 
-Wazuh was used to review the Windows endpoint telemetry collected by the Wazuh Agent.
+Wazuh was used to search for Windows Filtering Platform events and examine the corresponding alerts.
 
-The investigation included:
+### Search Query Used
 
-- Reviewing available Windows security events.
-- Examining Event ID 5157 records.
-- Investigating blocked TCP connection activity.
-- Reviewing the available endpoint evidence in the Wazuh dashboard.
+| Search / Filter | Purpose |
+|---|---|
+| `data.win.system.eventID:5157` | Find Windows Filtering Platform blocked-connection events |
+| Event ID `5157` | Identify blocked network connection activity |
 
-**Detection Observation:**
+### Wazuh Findings
 
-Windows security events provided evidence of blocked network connections. Wazuh was used to review the collected telemetry.
+The investigation identified Event ID 5157 records involving TCP ports 135, 139 and 445.
 
-A dedicated Wazuh alert explicitly identifying Nmap scanning was not confirmed during this exercise.
+These events provide visibility into blocked network connections reported by the Windows endpoint.
 
-## 7. Evidence Organisation
+No dedicated Wazuh Nmap detection alert was confirmed in the collected evidence.
 
-The evidence collected during this exercise is organised as follows:
+## 9. Detection Assessment
+
+| Activity | Result |
+|---|---|
+| Nmap Scanning | Executed |
+| Packet Capture | Captured and examined |
+| Windows Event ID 5157 | Identified |
+| Blocked TCP Ports | 135, 139, 445 |
+| Wazuh Evidence | Available |
+| Dedicated Nmap Alert | Not confirmed |
+
+**Overall Assessment: Partially Detected**
+
+The network discovery activity was performed successfully, and Windows Filtering Platform events provided evidence of blocked network connections.
+
+Wazuh provided visibility into these Windows events. However, the available evidence does not establish a dedicated Nmap detection alert or prove that every blocked connection was generated by a specific scan.
+
+## 10. Evidence Organisation
 
 ```text
 Attack-01-Network-Discovery/
@@ -228,33 +187,12 @@ Attack-01-Network-Discovery/
     └── blocked-tcp-135.json
 ```
 
-## 8. Detection Assessment
+## 11. Conclusion
 
-| Investigation Area | Outcome |
-|---|---|
-| Nmap Attack Execution | Completed |
-| Network Traffic Capture | Completed |
-| Wireshark Analysis | Completed |
-| Windows Event Investigation | Completed |
-| Wazuh Log Investigation | Completed |
-| Dedicated Nmap Detection Alert | Not confirmed |
+This exercise demonstrated network discovery and service discovery using multiple Nmap scan techniques.
 
-**Overall Assessment: Partially Detected**
+Wireshark provided packet-level visibility into the scanning traffic, while Windows Event ID 5157 provided evidence of blocked TCP connections.
 
-The network discovery activity was successfully executed and investigated using Nmap, Wireshark, Windows security events and Wazuh.
+Wazuh was used to investigate these endpoint events and examine the available detection evidence.
 
-Windows Filtering Platform events provided evidence of blocked network connections. However, a dedicated Wazuh detection alert identifying the Nmap scanning activity was not confirmed.
-
-This exercise demonstrates the importance of correlating network traffic with endpoint security logs rather than relying only on SIEM alerts.
-
-## 9. Conclusion
-
-The first attack scenario successfully demonstrated network discovery and service discovery activity using Nmap.
-
-Multiple scanning techniques were executed against the Windows target, and the resulting network traffic was examined using Wireshark.
-
-Windows Filtering Platform events were investigated through Wazuh to understand the available endpoint telemetry and identify evidence of blocked connections.
-
-Although the scanning activity was successfully executed and investigated, the results also highlighted a detection gap: a dedicated Wazuh alert identifying the Nmap activity was not confirmed.
-
-This exercise provided practical experience in network reconnaissance, packet analysis, Windows security event investigation and SIEM-based detection analysis.
+The exercise highlighted the importance of correlating network traffic, endpoint logs and SIEM alerts when investigating network discovery activity.
