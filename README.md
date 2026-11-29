@@ -6,19 +6,19 @@ A practical cybersecurity project demonstrating controlled attack execution, sec
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Project Objectives](#project-objectives)
-3. [Lab Environment](#lab-environment)
-4. [Lab Architecture](#lab-architecture)
-5. [Tools and Technologies](#tools-and-technologies)
-6. [Project Methodology](#project-methodology)
-7. [Attack Scenarios](#attack-scenarios)
-8. [Investigation Approach](#investigation-approach)
-9. [Detection Assessment](#detection-assessment)
-10. [Key Findings](#key-findings)
-11. [Limitations](#limitations)
-12. [Repository Structure](#repository-structure)
-13. [Project Outcome](#project-outcome)
+1. [Project Overview](#1-project-overview)
+2. [Project Objectives](#2-project-objectives)
+3. [Lab Environment](#3-lab-environment)
+4. [Lab Architecture](#4-lab-architecture)
+5. [Tools and Technologies](#5-tools-and-technologies)
+6. [Project Methodology](#6-project-methodology)
+7. [Attack Scenarios](#7-attack-scenarios)
+8. [Investigation Approach](#8-investigation-approach)
+9. [Detection Assessment](#9-detection-assessment)
+10. [Key Findings](#10-key-findings)
+11. [Limitations](#11-limitations)
+12. [Repository Structure](#12-repository-structure)
+13. [Project Outcome](#13-project-outcome)
 
 ---
 
@@ -37,13 +37,16 @@ Rather than focusing only on whether an alert was generated, the project also ex
 ## 2. Project Objectives
 
 ### Offensive Security
+
 - Execute controlled attack scenarios using Kali Linux.
 - Understand attacker techniques and their behaviour.
 - Perform network discovery and remote access exercises.
 - Simulate password-guessing activity and remote file transfer.
+- Perform account discovery on a Windows target.
 - Analyse network traffic generated during the attacks.
 
 ### Defensive Security
+
 - Configure endpoint monitoring using Wazuh and Sysmon.
 - Collect and investigate Windows security events.
 - Analyse Wazuh alerts and their associated event details.
@@ -60,17 +63,20 @@ The complete lab was configured on a **single physical laptop running Windows**.
 | Virtualisation Platform | VMware Workstation |
 | Attacking Machine | Kali Linux VM |
 | Target System | Windows Host |
-| Monitoring Platform | Wazuh Manager |
+| Monitoring Platform | Wazuh |
 | Wazuh Deployment | Docker Desktop |
 | Endpoint Monitoring | Wazuh Agent |
 | Additional Telemetry | Sysmon |
 | Network Analysis | Wireshark |
 | VM Network Configuration | Bridged Networking |
+
 ## 4. Lab Architecture
 
-The cybersecurity lab was configured on a single physical laptop running Windows. Kali Linux was deployed as a virtual machine using VMware Workstation, while Docker Desktop hosted the Wazuh Manager environment.
+The cybersecurity lab was configured on a single physical laptop running Windows. Kali Linux was deployed as a virtual machine using VMware Workstation, while Docker Desktop hosted the Wazuh monitoring stack.
 
-VMware Bridged Networking enabled two-way network communication between the Kali Linux VM and the Windows host. The Windows Wazuh Agent collected configured endpoint events and forwarded them to the Wazuh Manager for security monitoring and investigation.
+VMware Bridged Networking enabled communication between the Kali Linux VM and the Windows host.
+
+The Windows Wazuh Agent collected configured endpoint events and forwarded them to the Wazuh Manager running in Docker. Sysmon provided additional endpoint telemetry for investigation.
 
 ### Architecture Diagram
 
@@ -102,11 +108,12 @@ VMware Bridged Networking enabled two-way network communication between the Kali
 │                              ┌───────────────────────────────┐   │
 │                              │        DOCKER DESKTOP         │   │
 │                              │                               │   │
-│                              │        WAZUH MANAGER          │   │
+│                              │        WAZUH STACK            │   │
 │                              │                               │   │
-│                              │  • Event Processing           │   │
-│                              │  • Alert Generation           │   │
-│                              │  • Security Investigation     │   │
+│                              │  • Wazuh Manager              │   │
+│                              │  • Wazuh Indexer              │   │
+│                              │  • Wazuh Dashboard            │   │
+│                              │                               │   │
 │                              └───────────────────────────────┘   │
 │                                                                  │
 └──────────────────────────────────────────────────────────────────┘
@@ -124,8 +131,10 @@ VMware Bridged Networking enabled two-way network communication between the Kali
 | Wazuh Agent | Collects and forwards configured Windows events |
 | Sysmon | Provides additional endpoint telemetry |
 | Windows Event Logs | Records Windows security and system events |
-| Docker Desktop | Hosts the Wazuh Manager containers |
+| Docker Desktop | Hosts the Wazuh monitoring stack |
 | Wazuh Manager | Processes security events and generates alerts |
+| Wazuh Indexer | Stores and indexes security data |
+| Wazuh Dashboard | Provides the interface for monitoring and investigation |
 | Wireshark | Captures and analyses network traffic inside Kali Linux |
 
 ### Event and Traffic Flow
@@ -137,6 +146,7 @@ VMware Bridged Networking enabled two-way network communication between the Kali
 5. Sysmon provides additional endpoint telemetry.
 6. The Windows Wazuh Agent collects configured event data and forwards it to the Wazuh Manager running in Docker.
 7. Wazuh processes the collected events for security monitoring and investigation.
+
 ## 5. Tools and Technologies
 
 | Tool | Purpose |
@@ -147,39 +157,45 @@ VMware Bridged Networking enabled two-way network communication between the Kali
 | SCP | Secure remote file transfer |
 | Wireshark | Network packet capture and analysis |
 | Wazuh | Security monitoring and alert investigation |
-| Docker Desktop | Wazuh Manager deployment |
+| Docker Desktop | Wazuh monitoring stack deployment |
 | Wazuh Agent | Windows event collection and forwarding |
 | Sysmon | Additional Windows endpoint telemetry |
 | Windows Event Logs | Endpoint security investigation |
 | MITRE ATT&CK | Classification of adversary techniques |
+| VMware Workstation | Virtual machine deployment |
 
 ## 6. Project Methodology
 
 The project follows a structured attack-and-investigation workflow.
 
 **Phase 1 — Lab Preparation**
+
 - Configure Kali Linux in VMware Workstation.
 - Configure bridged network connectivity.
-- Deploy Wazuh Manager using Docker Desktop.
+- Deploy the Wazuh monitoring stack using Docker Desktop.
 
 **Phase 2 — Endpoint Monitoring**
+
 - Install and register the Wazuh Agent on Windows.
 - Configure Sysmon.
 - Configure Windows event collection.
 - Verify event ingestion and monitoring status.
 
 **Phase 3 — Attack Execution**
+
 - Execute five controlled attack scenarios from Kali Linux.
 - Record commands, target responses, and execution results.
 - Capture relevant network traffic.
 
 **Phase 4 — Investigation**
+
 - Examine Windows Event Logs and Sysmon telemetry.
 - Review relevant Wazuh alerts and event details.
 - Analyse packet captures using Wireshark.
 - Correlate available evidence with the simulated activity.
 
 **Phase 5 — Detection Evaluation**
+
 - Map observed behaviour to MITRE ATT&CK.
 - Assess the available detection evidence.
 - Identify detection gaps and monitoring limitations.
@@ -195,7 +211,7 @@ Five attack scenarios were executed and investigated using the MITRE ATT&CK fram
 | 02 | SSH Remote Services | T1021.004 |
 | 03 | Brute Force / Password Guessing | T1110.001 |
 | 04 | Remote File Transfer | T1105 |
-| 05 | Account Discovery | T1087.001 |
+| 05 | Account Discovery | T1087.001, T1033 |
 
 ### Attack Documentation
 
@@ -214,12 +230,14 @@ Each attack has a dedicated folder containing its execution steps, supporting ev
 Each scenario was examined from both offensive and defensive perspectives.
 
 ### Offensive Investigation
+
 - Commands and techniques used during execution.
 - Target system responses and observed behaviour.
 - Network communication generated by the activity.
 - Packet-level analysis using Wireshark.
 
 ### Defensive Investigation
+
 - Relevant Windows security events.
 - Additional Sysmon telemetry where available.
 - Wazuh alerts, rule information, and event details.
@@ -302,12 +320,14 @@ MITRE-ATTACK-WAZUH-PROJECT/
 ├── Attack-04-Remote-File-Transfer/
 │   ├── README.md
 │   ├── Screenshots/
-│   ├── Wireshark/
+│   ├── Network-Capture/
+│   ├── Windows-Logs/
 │   └── Wazuh-JSON/
 │
 ├── Attack-05-Account-Discovery/
 │   ├── README.md
 │   ├── Screenshots/
+│   ├── Windows-Logs/
 │   └── Wazuh-JSON/
 │
 └── Results/
@@ -321,7 +341,7 @@ Through this project, practical experience was gained in:
 - Executing controlled MITRE ATT&CK-based techniques.
 - Using Kali Linux tools for attack simulation.
 - Configuring endpoint monitoring with Wazuh Agent and Sysmon.
-- Deploying Wazuh Manager using Docker Desktop.
+- Deploying Wazuh using Docker Desktop.
 - Investigating Windows security events and Wazuh alerts.
 - Capturing and analysing network traffic using Wireshark.
 - Correlating security evidence and evaluating detection coverage.
