@@ -1,0 +1,109 @@
+{
+  "_index": "wazuh-alerts-4.x-2026.11.27",
+  "_id": "--SLHKIBRRbVU9zxj5q0",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "127.0.0.1",
+      "name": "LAPTOP-2KHRSUVD",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "subjectLogonId": "0x3e7",
+          "subjectDomainName": "WORKGROUP",
+          "targetLinkedLogonId": "0x0",
+          "impersonationLevel": "%%1833",
+          "authenticationPackageName": "Negotiate",
+          "workstationName": "LAPTOP-2KHRSUVD",
+          "targetLogonId": "0x3d62e53",
+          "logonProcessName": "Advapi",
+          "logonGuid": "{00000000-0000-0000-0000-000000000000}",
+          "targetUserName": "LabSSH",
+          "keyLength": "0",
+          "elevatedToken": "%%1843",
+          "subjectUserSid": "S-1-5-18",
+          "processId": "0x38b8",
+          "processName": "C:\\\\Windows\\\\System32\\\\OpenSSH\\\\sshd.exe",
+          "targetDomainName": "LAPTOP-2KHRSUVD",
+          "targetUserSid": "S-1-5-21-3774413257-2383521831-2670480264-1020",
+          "virtualAccount": "%%1843",
+          "logonType": "8",
+          "subjectUserName": "LAPTOP-2KHRSUVD$"
+        },
+        "system": {
+          "eventID": "4624",
+          "keywords": "0x8020000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "message": "\"An account was successfully logged on.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-18\r\n\tAccount Name:\t\tLAPTOP-2KHRSUVD$\r\n\tAccount Domain:\t\tWORKGROUP\r\n\tLogon ID:\t\t0x3E7\r\n\r\nLogon Information:\r\n\tLogon Type:\t\t8\r\n\tRestricted Admin Mode:\t-\r\n\tRemote Credential Guard:\t-\r\n\tVirtual Account:\t\tNo\r\n\tElevated Token:\t\tNo\r\n\r\nImpersonation Level:\t\tImpersonation\r\n\r\nNew Logon:\r\n\tSecurity ID:\t\tS-1-5-21-3774413257-2383521831-2670480264-1020\r\n\tAccount Name:\t\tLabSSH\r\n\tAccount Domain:\t\tLAPTOP-2KHRSUVD\r\n\tLogon ID:\t\t0x3D62E53\r\n\tLinked Logon ID:\t\t0x0\r\n\tNetwork Account Name:\t-\r\n\tNetwork Account Domain:\t-\r\n\tLogon GUID:\t\t{00000000-0000-0000-0000-000000000000}\r\n\r\nProcess Information:\r\n\tProcess ID:\t\t0x38b8\r\n\tProcess Name:\t\tC:\\Windows\\System32\\OpenSSH\\sshd.exe\r\n\r\nNetwork Information:\r\n\tWorkstation Name:\tLAPTOP-2KHRSUVD\r\n\tSource Network Address:\t-\r\n\tSource Port:\t\t-\r\n\r\nDetailed Authentication Information:\r\n\tLogon Process:\t\tAdvapi  \r\n\tAuthentication Package:\tNegotiate\r\n\tTransited Services:\t-\r\n\tPackage Name (NTLM only):\t-\r\n\tKey Length:\t\t0\r\n\r\nThis event is generated when a logon session is created. It is generated on the computer that was accessed.\r\n\r\nThe subject fields indicate the account on the local system which requested the logon. This is most commonly a service such as the Server service, or a local process such as Winlogon.exe or Services.exe.\r\n\r\nThe logon type field indicates the kind of logon that occurred. The most common types are 2 (interactive) and 3 (network).\r\n\r\nThe New Logon fields indicate the account for whom the new logon was created, i.e. the account that was logged on.\r\n\r\nThe network fields indicate where a remote logon request originated. Workstation name is not always available and may be left blank in some cases.\r\n\r\nThe impersonation level field indicates the extent to which a process in the logon session can impersonate.\r\n\r\nThe authentication information fields provide detailed information about this specific logon request.\r\n\t- Logon GUID is a unique identifier that can be used to correlate this event with a KDC event.\r\n\t- Transited services indicate which intermediate services have participated in this logon request.\r\n\t- Package name indicates which sub-protocol was used among the NTLM protocols.\r\n\t- Key length indicates the length of the generated session key. This will be 0 if no session key was requested.\"",
+          "version": "3",
+          "systemTime": "2026-11-27T10:27:09.5455783Z",
+          "eventRecordID": "2952292",
+          "threadID": "22220",
+          "computer": "LAPTOP-2KHRSUVD",
+          "task": "12544",
+          "processID": "1564",
+          "severityValue": "AUDIT_SUCCESS",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 3,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "IIS NetworkCleartext Logon Success",
+      "groups": [
+        "windows",
+        "windows_security"
+      ],
+      "id": "60200",
+      "nist_800_53": [
+        "AU.14",
+        "AC.9"
+      ],
+      "gpg13": [
+        "7.1",
+        "7.2"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1795775229.13766904",
+    "timestamp": "2026-11-27T10:27:09.975+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-11-27T10:27:09.975Z"
+    ]
+  },
+  "sort": [
+    1795775229975
+  ]
+}
